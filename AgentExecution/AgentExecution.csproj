@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+    <PackageReference Include="QRCoder" Version="1.7.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
+  </ItemGroup>
+  <Target Name="PublishBundledPowerShell" AfterTargets="Publish">
+    <PropertyGroup>
+      <PowerShellVersion>7.6.11</PowerShellVersion>
+      <PowerShellArchive>PowerShell-$(PowerShellVersion)-win-x64.zip</PowerShellArchive>
+      <PowerShellHash>6BE9B24D7675E053209E4C7A388F01524D95C8EB083523B45EE40523D91A463A</PowerShellHash>
+    </PropertyGroup>
+    <DownloadFile SourceUrl="https://github.com/PowerShell/PowerShell/releases/download/v$(PowerShellVersion)/$(PowerShellArchive)"
+                  DestinationFolder="$(IntermediateOutputPath)" DestinationFileName="$(PowerShellArchive)"
+                  Condition="!Exists('$(IntermediateOutputPath)$(PowerShellArchive)')" />
+    <VerifyFileHash File="$(IntermediateOutputPath)$(PowerShellArchive)" Hash="$(PowerShellHash)" Algorithm="SHA256" />
+    <Unzip SourceFiles="$(IntermediateOutputPath)$(PowerShellArchive)" DestinationFolder="$(PublishDir)/PowerShell" />
+  </Target>
+</Project>
